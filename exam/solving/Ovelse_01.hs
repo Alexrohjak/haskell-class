@@ -2,7 +2,7 @@ module Ovelse_01 where
 import Data.Char
 
 {-
-  # Øvingssett 1: listefunksjoner, halerekursjon og enkel fold
+  # Øvingssett 1: listefunksjoner, halerekursjon, enkel fold og enkel IO
 
   Skrevet i stilen til del 1 og 2 i eksamenssettene. Dette er ikke en ekte
   eksamen. Samme regler som på eksamen:
@@ -216,3 +216,221 @@ antall p xs = foldr (\x acc -> if p x then acc + 1 else acc) 0 xs
 
   Skriv utregningen med parenteser for begge.
 -}
+
+
+{-
+  ## D  Enkel IO
+
+  Oppgavene starter veldig enkelt og blir litt vanskeligere for hver.
+  D.9 og D.10 er trening til 2024konte 5.2.
+
+  Slik tester du en aksjon: `:l Ovelse_01.hs` i GHCi, og så skriver du bare
+  navnet, f.eks. `hei`. Når en aksjon venter på input, skriver du i GHCi og
+  trykker Enter.
+-}
+
+{-
+  **D.1.** `hei :: IO ()` skriver ut én linje:
+
+  ```
+  ghci> hei
+  Hei, verden!
+  ```
+-}
+
+hei :: IO()
+hei = 
+  putStrLn "Hei, verden!"
+
+
+{-
+  **D.2.** `toLinjer :: IO ()` skriver ut to linjer, i denne rekkefølgen
+  (bruk `do`):
+
+  ```
+  ghci> toLinjer
+  God morgen
+  God natt
+  ```
+-}
+
+toLinjer :: IO()
+toLinjer = do
+  putStrLn "God morgen"
+  putStrLn "God natt"
+
+
+{-
+  **D.3.** `skrivTall :: Int -> IO ()` skriver ut tallet i en setning:
+
+  ```
+  ghci> skrivTall 5
+  Tallet er 5
+  ghci> skrivTall 42
+  Tallet er 42
+  ```
+-}
+
+skrivTall :: Int -> IO()
+skrivTall x = 
+  putStrLn streng
+  where streng = "Tallet er " ++ show x
+
+
+{-
+  **D.4.** Først en *vanlig* funksjon, uten IO:
+  `stjerner :: Int -> String` gir n stjerner med mellomrom mellom, f.eks.:
+
+  ```haskell
+  stjerner 3 = "* * *"
+  stjerner 1 = "*"
+  stjerner 0 = ""
+  ```
+
+  Så aksjonen `visStjerner :: Int -> IO ()` som skriver resultatet ut:
+
+  ```
+  ghci> visStjerner 4
+  * * * *
+  ```
+-}
+
+stjerner :: Int -> String
+stjerner n = unwords (replicate n "*")
+
+visStjerner :: Int -> IO()
+visStjerner n = 
+  putStrLn (stjerner n)
+
+{-
+  **D.5.** `skrivAlle :: [String] -> IO ()` skriver hver streng på sin egen
+  linje:
+
+  ```
+  ghci> skrivAlle ["eple", "pære", "banan"]
+  eple
+  pære
+  banan
+  ```
+-}
+
+skrivAlle :: [String] -> IO()
+skrivAlle xs = 
+  mapM_ putStrLn xs
+
+  -- eller:
+  -- putStr (unlines xs)
+
+
+{-
+  **D.6.** `nummerert :: [String] -> IO ()` skriver hver streng med et
+  nummer foran:
+
+  ```
+  ghci> nummerert ["eple", "pære", "banan"]
+  1. eple
+  2. pære
+  3. banan
+  ```
+-}
+
+nummerert :: [String] -> IO()
+nummerert xs = 
+  mapM_ putStrLn [settSammen (show x) y | (x, y) <- list]
+  where list = zip [1..] xs
+        settSammen x y = x ++ ". " ++ y
+
+
+{-
+  **D.7.** `trekant :: Int -> IO ()` skriver en trekant med n rader. Rad r
+  har r stjerner (du kan bruke `stjerner` fra D.4):
+
+  ```
+  ghci> trekant 3
+  *
+  * *
+  * * *
+  ```
+-}
+
+trekant :: Int -> IO()
+trekant n = 
+  mapM_ putStrLn [stjerner r | r <- [1..n]]
+
+
+{-
+  **D.8.** Nå leser vi fra brukeren. `ekko :: IO ()` leser én linje og
+  skriver den ut igjen:
+
+  ```
+  ghci> ekko
+  hallo          <- brukeren skriver dette og trykker Enter
+  Du skrev: hallo
+  ```
+-}
+
+ekko :: IO()
+ekko = do
+  linje <- getLine
+  putStrLn ("Du skrev: " ++ linje)
+
+
+{-
+  **D.9.** `ekkoLokke :: IO ()` gjør det samme som `ekko`, men om og om
+  igjen, helt til brukeren skriver `q`. Da avslutter den uten å skrive noe:
+
+  ```
+  ghci> ekkoLokke
+  hei
+  Du skrev: hei
+  test
+  Du skrev: test
+  q
+  ghci>
+  ```
+
+  (Hint: en løkke i IO er en aksjon som kaller seg selv. `return ()` er
+  aksjonen som ikke gjør noe.)
+-}
+
+ekkoLokke :: IO()
+ekkoLokke = do
+  linje <- getLine
+  if linje == "q" 
+    then return ()
+    else do 
+      putStrLn ("Du skrev: " ++ linje) 
+      ekkoLokke
+
+
+{-
+  **D.10.** `teller :: Int -> IO ()` skriver ut et tall og venter på
+  brukeren:
+
+  - tom linje (bare Enter): vis neste tall
+  - `q`: avslutt
+
+  ```
+  ghci> teller 1
+  1
+                 <- brukeren trykker bare Enter
+  2
+                 <- Enter
+  3
+  q
+  ghci>
+  ```
+
+  (Tenk på hva som skal skje med tallet når aksjonen kaller seg selv.)
+-}
+
+teller :: Int -> IO()
+teller n = do
+  putStrLn (show n)
+  linje <- getLine
+  if linje == ""
+    then teller (n + 1)
+    else if linje == "q"
+      then return()
+    else
+      teller (read linje)
