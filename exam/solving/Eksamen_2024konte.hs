@@ -1,5 +1,6 @@
 module Eksamen_2024konte where
 import Data.List
+import Data.Char
 
 {-
   # INF122 — Konteeksamen februar 2025 (2024konte)
@@ -300,3 +301,20 @@ vis xs = do
   Lykke til!
   Michał Walicki
 -}
+
+losn :: Int -> IO()
+losn n = igjen (dro n)
+
+
+igjen :: [[Int]] -> IO()
+igjen xs = do
+  let xs' = if null xs then [] else (tail xs)
+  if null xs then putStrLn "Viste alle. Neste n eller q:"
+  else do 
+    (vis (head xs))
+    putStrLn "neste losning? (RET) | n | q:"
+  linje <- getLine
+  if null linje then igjen xs'
+  else if linje == "q" then return ()
+  else if (isDigit (head linje)) then losn (read linje)
+  else igjen xs'
