@@ -276,7 +276,16 @@ settInn n (x:xs) = [n : x : xs] ++ [x : ys | ys <- rest]
   Husk prikker for markering av tomme posisjoner samt mellomrom mellom påfølgende tegn.
 -}
 
-
+vis :: [Int] -> IO()
+vis xs = do
+  putStrLn("  " ++ unwords [show k | k <- [1..n]])
+  mapM_ putStrLn [rad r x | (r, x) <- list]
+  -- rad :: Int -> Int -> String
+  where rad r x = show r ++ " " ++ unwords [rute k x | k <- [1..n]]
+        -- rute :: Int -> Int -> String
+        rute k x = if k == x then "x" else "." 
+        n = length xs
+        list = zip [1..] xs
 
 
 {-
