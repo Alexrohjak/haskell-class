@@ -188,7 +188,8 @@ antall p xs = foldr (\x acc -> if p x then acc + 1 else acc) 0 xs
   ```
 -}
 
-
+snu :: [a] -> [a] 
+snu xs = foldl (\acc x -> x : acc) [] xs
 
 
 {-
@@ -202,7 +203,8 @@ antall p xs = foldr (\x acc -> if p x then acc + 1 else acc) 0 xs
   ```
 -}
 
-
+alle :: (a -> Bool) -> [a] -> Bool
+alle f xs = foldr (\x acc -> if f x then acc else False) True xs
 
 
 {-
@@ -217,6 +219,8 @@ antall p xs = foldr (\x acc -> if p x then acc + 1 else acc) 0 xs
   Skriv utregningen med parenteser for begge.
 -}
 
+-- 1. 3 - 0 = 3, 2 - 3 = -1, 1 -(-1) = 2 -> Svar = 2 (c)
+-- 2. 0 - 1 = -1, -1 - 2 = -3, -3 - 3 = -6 -> Svar = -6 (a)
 
 {-
   ## D  Enkel IO
