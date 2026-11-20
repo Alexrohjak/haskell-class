@@ -31,7 +31,13 @@ module Eksamen_2024 where
   (a) `[2,4]`  (b) `[4,8]`  (c) `[2,4,6,8]`  (d) `[2,4,6,8,10]` .
 -}
 
+-- (d) [2, 4, 6, 8, 10]
 
+-- map skjer først: tar en liste [1, 2, 3, 4, 5] og utfører *2 på alle elementer
+-- etter map -> [2, 4, 6, 8, 10]
+-- så skjer filter, som tar et predikat og en liste, og beholder bare elementer som
+-- oppfyller predikatet. i dette tilfelle skal filter beholde alle partall.
+-- Alle tall i listen er partall, og dermed er slutt svaret : [2, 4 , 6, 8, 10]
 
 
 {-
@@ -45,6 +51,10 @@ module Eksamen_2024 where
   ```
 -}
 
+-- (a) = ["ab","cd","","efg"] -> liste komperehensjon som tar ett og ett element fra xss og legger det inn i listen, får samme resultat
+-- (b) = "abcdefg" -> først blir vært element fra xss hentet selv, så "ab" eller "cd" etc, så blir hvert av disse elementene brutt opp i x, så første element fra alle xs blir hentet som 'a' eller 'b', "" er ingenting så blir droppet. en [Char] == String
+-- (c) = "Feil" -> con tar listen og gjør den ett element mindre for hver iterasjon, til slutt prøver tail å fjerne første element fra en tom liste, som kaster en feil
+-- (d) = [(++) "ab", (++) "cd", (++) "", (++) "efg"] -> (++) funksjonen forventer 2 parametere, men får bare en, så delvis andvendelse skjer
 
 
 
@@ -59,7 +69,11 @@ module Eksamen_2024 where
   ```
 -}
 
-
+-- take 5 tar så mange som mulig, lazy, så uendelige lister er ingen problem
+-- (a) = [0, 1, 1, 1, 1] -> listen begynner med 0 og så 1, så tar nats tail av listen uendelig. tail nats er bare 1, så den legger til 1 uendelig, og vi henter 4 av dem
+-- (b) = [0, uendelig spørring og henger] -> nats begynner med 0, men så prøver den å ta tail av en liste med bare 1 element. Den leter uendelig etter index 1 men finner ingenting og henger
+-- (c) = [1, 2, 3, 4, 5] -> nats begynner med 1, så tar map og utfører +1 på alle elementer i listen. [1, 1 (+1), (1 (+1)) (+1) osv)]
+-- (d) = [0, 1, 2, 3, 4] -> iterate blir = [x, f x f (f x), f (f (f x)) osv...]. nats begynner med 0, så blir det likt som forrige med +1 til alle elementer i listen.
 
 
 {-
@@ -68,7 +82,7 @@ module Eksamen_2024 where
   (a) `a->b->b`  (b) `(a->b)->a->b`  (c) `a->(b->a)->b`  (d) `a->b->(a->b)` .
 -}
 
-
+-- (b) -> f er en funskjon som blir brukt på x, da må den ta en type som er lik x sin. f er da a -> b, der x har typen a, og f x sitt resultat har typen b. begge sider er like og har da samme type
 
 
 {-
