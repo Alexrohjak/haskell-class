@@ -253,7 +253,7 @@ loop stack = do
 -}
 
 
-
+-- fun = \x -> \y -> x y y
 
 {-
   **4.2.** Bruk Hindley-Milner samt unifikasjonsalgoritme for å avlede typen til `fun` eller vise at den ikke har noen type i Haskell.
@@ -290,3 +290,20 @@ loop stack = do
   | (u5) | E, x = t | ⇒ E[x/t], x = t | x ∉ Var(t) |
   | (u6) | E, x = t | ⇒ NO | x ∈ Var(t) |
 -}
+
+-- Hindley Milner
+-- \x -> \y -> x y y
+--  (          | \x -> \y -> x y y::t      t = a -> b     )
+--  (x::a      | \y -> x y y::b            b = c -> d     )
+--  (x::a y::c | (x y) y::d                               )
+--  (x::a y::c | y::e                      e = c          )
+--  (x::a y::c | (x y)::e -> d                            )
+--  (x::a y::c | y::f                      f = c          )
+--  (x::a y::c | x::f -> e -> d            a = f -> e -> d)
+
+-- Martelli Montanari
+-- { t = a -> b, b = c -> d, e = c, f = c, a = f -> e -> d } -> lim inn e = c
+-- { t = a -> b, b = c -> d, f = c, a = f -> c -> d } -> lim inn f = c
+-- { t = a -> b, b = c -> d, a = c -> c -> d } -> lim inn b = c -> d
+-- { t = a -> c -> d, a = c -> c -> d } -> lim inn a = c -> c -> d
+-- { t = (c -> c -> d) -> c -> d } -> Ferdig!
