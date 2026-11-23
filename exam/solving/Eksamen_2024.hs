@@ -1,4 +1,5 @@
 module Eksamen_2024 where
+import Data.Char
 
 {-
   # INF122 — Eksamen 9. desember 2024
@@ -70,8 +71,8 @@ module Eksamen_2024 where
 -}
 
 -- take 5 tar så mange som mulig, lazy, så uendelige lister er ingen problem
--- (a) = [0, 1, 1, 1, 1] -> listen begynner med 0 og så 1, så tar nats tail av listen uendelig. tail nats er bare 1, så den legger til 1 uendelig, og vi henter 4 av dem
--- (b) = [0, uendelig spørring og henger] -> nats begynner med 0, men så prøver den å ta tail av en liste med bare 1 element. Den leter uendelig etter index 1 men finner ingenting og henger
+-- (a) = [0, 1, 1, 1, 1] -> listen begynner med 0 og så 1, så tar nats tail av listen uendelig. tail nats er [1, 1, 1, 1...], så den legger til 1 uendelig, og vi henter 4 av dem
+-- (b) = [0, uendelig spørring og henger] -> boks 0 har tallet 0, men boks 1 er en tail spørring på listen nats. Det betyr at tail nats prøver å finne elementet i boks 1, men tail nats er i boks 1, så den avhenger av seg selv og henger.
 -- (c) = [1, 2, 3, 4, 5] -> nats begynner med 1, så tar map og utfører +1 på alle elementer i listen. [1, 1 (+1), (1 (+1)) (+1) osv)]
 -- (d) = [0, 1, 2, 3, 4] -> iterate blir = [x, f x f (f x), f (f (f x)) osv...]. nats begynner med 0, så blir det likt som forrige med +1 til alle elementer i listen.
 
@@ -107,7 +108,17 @@ module Eksamen_2024 where
   For full uttelling i neste to deloppgaver, **2.2.** og **2.3.**, skal funksjonene programmeres uten mønstre ved å bruke høyst funksjoner: `foldr`, `$`, `(.)`, `id`, `map`.
 -}
 
+zipWith' :: (a -> b -> c) -> [a] -> [b] -> [c]
+zipWith' f [] _ = []
+zipWith' f _ [] = []
+zipWith' f (x:xs) (y:ys) = f x y: zipWith' f xs ys
 
+zip' :: [a] -> [b] -> [(a, b)]
+zip' xs ys  = zipWith' (,) xs ys
+
+-- eller
+-- func :: a -> b -> (a, b)
+-- func x y = (x, y)
 
 
 {-
@@ -119,7 +130,8 @@ module Eksamen_2024 where
   ```
 -}
 
-
+ap :: [b -> b] -> b -> b
+ap fs x = (foldr (.) id fs) x
 
 
 {-
@@ -131,7 +143,8 @@ module Eksamen_2024 where
   ```
 -}
 
-
+apl :: [b -> b] -> [b] -> [b]
+apl fs xs = map (ap fs) xs 
 
 
 {-
@@ -192,6 +205,36 @@ module Eksamen_2024 where
   Siffer ::= 0 | 1 | ...  8 | 9
   ```
 -}
+
+eval :: IO()
+eval = loop []
+
+steg :: String -> [Int] -> Maybe [Int] 
+steg "+" (x:y:xs) = Just (y + x : xs) 
+steg "+" _ = Nothing
+steg "-" (x:y:xs) = Just (y - x : xs)
+steg "-" _ = Nothing
+steg "*" (x:y:xs) = Just (y * x : xs)
+steg "*" _ = Nothing
+-- steg "/" (x:y:xs) = y `div` x : xs
+steg x xs 
+  | all isDigit x = Just (read x : xs)
+  | otherwise = Nothing
+
+loop :: [Int] -> IO()
+loop stack = do
+  linje <- getLine
+  if linje == "" then return()
+  else do
+    let nyStabel = steg linje stack
+    case nyStabel of
+      Nothing -> do
+        putStrLn "Ugyldig input!"
+        loop stack
+      Just nyStabel -> do
+        print nyStabel
+        loop nyStabel
+
 
 
 
