@@ -149,7 +149,10 @@ import Data.Char
   ```
 -}
 
-
+-- (a) typefeil, (+1) venter på en Int, kan ikke legge 1 til en Char
+-- (b) i orden, resultat ["hei!", "du!"] :: [String]
+-- (c) i orden, listen inneholder 2 funksjoner, length som returnerer Int, og head som returnerer a. polymorf funksjon som da blir til typen Int sammen med length::[[Int] -> Int]
+-- (d) i orden, listen inneholder 3 funksjoner som alle er avv typen Int -> Int, så listen::[Int -> Int]
 
 {-
   ## B  Høyereordens funksjoner
@@ -171,7 +174,17 @@ import Data.Char
   ```
 -}
 
+zipWith3':: (a -> b -> c -> d) -> [a] -> [b] -> [c] -> [d]
+zipWith3' _ [] _ _ = []
+zipWith3' _ _ [] _ = []
+zipWith3' _ _ _ [] = []
+zipWith3' f (x:xs) (y:ys) (z:zs) = f x y z : zipWith3' f xs ys zs
 
+zip3' :: [a] -> [b] -> [c] -> [(a, b, c)]
+zip3' xs ys zs = zipWith3' func xs ys zs
+
+func :: a -> b -> c -> (a, b ,c)
+func a b c = (a, b, c)
 
 {-
   **B.2.** Programmer `parvis :: (a -> a -> b) -> [a] -> [b]` som bruker
@@ -185,7 +198,9 @@ import Data.Char
   ```
 -}
 
-
+parvis :: (a -> a -> b) -> [a] -> [b]
+parvis f xs = zipWith f xs list
+  where list = tail xs
 
 {-
   **B.3.** Programmer `brukAlle :: [a -> b] -> a -> [b]` som bruker hver
@@ -197,7 +212,12 @@ import Data.Char
   ```
 -}
 
+brukAlle :: [a -> b] -> a -> [b]
+brukAlle [] n = []
+brukAlle (x:xs) n = x n : brukAlle xs n
 
+brukAlle' :: [a -> b] -> a -> [b]
+brukAlle' fs n = map (\f -> f n) fs
 
 {-
   **B.4.** Programmer `flat :: [[a]] -> [a]` med `foldr`.
@@ -208,7 +228,9 @@ import Data.Char
   ```
 -}
 
-
+flat :: [[a]] -> [a]
+flat xs = foldr (\x acc -> x ++ acc) [] xs
+-- eller flat xs = foldr (++) [] xs
 
 {-
   **B.5.** Programmer `mapF :: (a -> b) -> [a] -> [b]` med `foldr`, uten å
@@ -220,6 +242,8 @@ import Data.Char
   ```
 -}
 
+mapF :: (a -> b) -> [a] -> [b]
+mapF f xs = foldr (\x acc -> f x : acc) [] xs
 
 
 {-
@@ -231,7 +255,8 @@ import Data.Char
   ```
 -}
 
-
+filterF :: (a -> Bool) -> [a] -> [a]
+filterF f xs = foldr (\x acc -> if f x then x : acc else acc) [] xs
 
 {-
   **B.7.** Programmer `tellAlle :: [[a]] -> Int` som teller hvor mange
@@ -244,7 +269,9 @@ import Data.Char
   ```
 -}
 
-
+tellAlle :: [[a]] -> Int
+tellAlle xs = foldr (\x acc -> acc + x) 0 liste 
+  where liste = map (\_ -> 1) (flat xs)
 
 {-
   **B.8.** Programmer `venstreFoerst :: [a -> a] -> a -> a`. Den gjør det
@@ -258,7 +285,8 @@ import Data.Char
   ```
 -}
 
-
+venstreForst :: [a -> a] -> a -> a
+venstreForst fs x = foldr (\f acc -> acc . f) id fs x
 
 {-
   **B.9.** Programmer `brukPaaAlle :: [a -> a] -> [[a]] -> [[a]]` som bruker
@@ -270,7 +298,9 @@ import Data.Char
   ```
 -}
 
-
+brukPaaAlle :: [a -> a] -> [[a]] -> [[a]]
+brukPaaAlle fs x = map (map kjede) x
+  where kjede = foldr (\f acc -> f . acc) id fs 
 
 {-
   ## C  Stabel og IO
@@ -478,6 +508,9 @@ import Data.Char
   ```
 -}
 
+-- (a) f = \x -> \y -> y x
+-- (b) g = \f -> \x -> f (f x)
+-- (c) h = \f -> \g -> \x -> f x (g x)
 
 
 {-
@@ -492,7 +525,74 @@ import Data.Char
   ```
 -}
 
+-- (a) : \x -> \y -> x
+--  (           | \x -> \y -> x::t      t = a -> b)
+--  (x::a       | \y -> x::b            b = c -> d)
+--  (x::a, y::c | x::d                  d = a     )
+-- { t = a -> b, b = c -> d, d = a } (u5) lim inn d = a
+-- { t = a -> b, b = c -> a, d = a } (u5) lim inn b = c -> a
+-- { t = a -> c -> a, b = c -> a, d = a } -> Ferdig!
+-- t = a -> c -> a
 
+-- (b) : \x -> \y -> y x
+--  (           | \x -> \y -> y x::t    t = a -> b)
+--  (x::a       | \y -> y x::b          b = c -> d)
+--  (x::a, y::c | y x::d                          )
+--  (x::a, y::c | x::e                  e = a     )
+--  (x::a, y::c | y::e -> d             e -> d = c)
+-- { t = a -> b, b = c -> d, e = a, e -> d = c } (u4) snu e -> d = c
+-- { t = a -> b, b = c -> d, e = a, c = e -> d } (u5) lim inn e = a
+-- { t = a -> b, b = c -> d, e = a, c = a -> d } (u5) lim inn c = a -> d
+-- { t = a -> b, b = (a -> d) -> d, e = a, c = a -> d } (u5) lim inn b = (a -> d) -> d
+-- { t = a -> (a -> d) -> d, b = (a -> d) -> d, e = a, c = a -> d } -> Ferdig!
+-- t = a -> (a -> d) -> d
+
+-- (c) : \f -> \x -> f (f x)
+--  (           | \f -> \x -> f (f x)::t    t = a -> b)
+--  (f::a       | \x -> f (f x)::b          b = c -> d)
+--  (f::a, x::c | f (f x)::d                          )
+--  (f::a, x::c | (f x)::e                            )
+--  (f::a, x::c | x::g                      g = c     )
+--  (f::a, x::c | f::g -> e                 g -> e = a)
+--  (f::a, x::c | f::e -> d                 e -> d = a)
+-- { t = a -> b, b = c -> d, g = c, g -> e = a, e -> d = a } (u4) snu g -> e = a
+-- { t = a -> b, b = c -> d, g = c, a = g -> e, e -> d = a } (u4) snu e -> d = a
+-- { t = a -> b, b = c -> d, g = c, a = g -> e, a = e -> d } (u5) lim inn g = c
+-- { t = a -> b, b = c -> d, g = c, a = c -> e, a = e -> d } (u5) lim inn a = c -> e
+-- { t = (c -> e) -> b, b = c -> d, g = c, a = c -> e, c -> e = e -> d } (u2) splitt c -> e = e -> d
+-- { t = (c -> e) -> b, b = c -> d, g = c, a = c -> e, c = e, e = d } (u5) lim inn c = e
+-- { t = (e -> e) -> b, b = e -> d, g = e, a = e -> e, c = e, e = d } (u5) lim inn e = d
+-- { t = (d -> d) -> b, b = d -> d, g = d, a = d -> d, c = d, e = d } (u5) lim inn b = d -> d)
+-- { t = (d -> d) -> d -> d, b = d -> d, g = d, a = d -> d, c = d, e = d } -> Ferdig!
+-- t = (d -> d) -> d -> d
+
+-- (d) : \x -> x x
+--  (           | \x -> x x::t              t = a -> b)
+--  (x::a       | x x::b                              )
+--  (x::a       | x::c                      c = a     )
+--  (x::a       | x::c -> b                 c -> b = a)
+-- { t = a -> b, c = a, c -> b = a } (u4) snu c -> b = a
+-- { t = a -> b, c = a, a = c -> b } (u5) lim inn c = a
+-- { t = a -> b, c = a, a = a -> b } NO, (u6) feil, definisjonen til a inneholder a, uendelig definisjon og dermed typefeil.
+
+-- (e) : \f -> \g -> \x -> f (g x)
+--  (                 | \f -> \g -> \x -> f (g x)::t    t = a -> b)
+--  (f::a             | \g -> \x -> f (g x)::b          b = c -> d)
+--  (f::a, g::c       | \x -> f (g x)::d                d = e -> h)
+--  (f::a, g::c, x::e | f (g x)::h                                )
+--  (f::a, g::c, x::e | (g x)::i                                  )
+--  (f::a, g::c, x::e | x::j                            j = e     )
+--  (f::a, g::c, x::e | g::j -> i                       j -> i = c)
+--  (f::a, g::c, x::e | f::i -> h                       i -> h = a)
+-- { t = a -> b, b = c -> d, d = e -> h, j = e, j -> i = c, i -> h = a } (u4) snu j -> i = c
+-- { t = a -> b, b = c -> d, d = e -> h, j = e, c = j -> i, i -> h = a } (u4) snu i -> h = a
+-- { t = a -> b, b = c -> d, d = e -> h, j = e, c = j -> i, a = i -> h } (u5) lim inn j = e
+-- { t = a -> b, b = c -> d, d = e -> h, j = e, c = e -> i, a = i -> h } (u5) lim inn d = e -> h
+-- { t = a -> b, b = c -> e -> h, d = e -> h, j = e, c = e -> i, a = i -> h } (u5) lim inn c = e -> i
+-- { t = a -> b, b = (e -> i) -> e -> h, d = e -> h, j = e, c = e -> i, a = i -> h } (u5) lim inn a = i -> h
+-- { t = (i -> h) -> b, b = (e -> i) -> e -> h, d = e -> h, j = e, c = e -> i, a = i -> h } -> (u5) lim inn b = (e -> i) -> e -> h
+-- { t = (i -> h) -> (e -> i) -> e -> h, b = (e -> i) -> e -> h, d = e -> h, j = e, c = e -> i, a = i -> h }
+-- t = (i -> h) -> (e -> i) -> e -> h
 
 {-
   **D.3.** Med konstanter (regel t1). Bruk θ(not) = Bool → Bool,
@@ -504,3 +604,198 @@ import Data.Char
   (c) \g -> \x -> g (g x True)
   ```
 -}
+
+-- (a) \f -> not (f True)
+--  (     | \f -> not (f True)::t     t = a -> b           )
+--  (f::a | not (f True)::b                                )
+--  (f::a | f True::c                                      )
+--  (f::a | True::d                   d = Bool             )
+--  (f::a | f::d -> c                 d -> c = a           )
+--  (f::a | not::c -> b               c -> b = Bool -> Bool)
+-- { t = a -> b, d = Bool, d -> c = a, c -> b = Bool -> Bool } (u4) Snu d -> c = a
+-- { t = a -> b, d = Bool, a = d -> c, c -> b = Bool -> Bool } (u2) Splitt c -> b = Bool -> Bool
+-- { t = a -> b, d = Bool, a = d -> c, c = Bool, b = Bool } (u5) Lim inn d = Bool
+-- { t = a -> b, d = Bool, a = Bool -> c, c = Bool, b = Bool } (u5) Lim inn c = Bool
+-- { t = a -> b, d = Bool, a = Bool -> Bool, c = Bool, b = Bool } (u5) Lim inn b = Bool
+-- { t = a -> Bool, d = Bool, a = Bool -> Bool, c = Bool, b = Bool } (u5) Lim inn a = Bool -> Bool
+-- { t = (Bool -> Bool) -> Bool, d = Bool, a = Bool -> Bool, c = Bool, b = Bool } Ferdig!
+-- t = (Bool -> Bool) -> Bool
+
+-- (b) \x -> not (length x)
+--  (     | \x -> not (length x)::t      t = a -> b        )
+--  (x::a | not (length x)::b                              )
+--  (x::a | length x::c                                    )
+--  (x::a | x::d                      d = a                )
+--  (x::a | length::d -> c            d -> c = [k] -> Int  )
+--  (x::a | not::c -> b               c -> b = Bool -> Bool)
+-- { t = a -> b, d = a, d -> c = [k] -> Int, c -> b = Bool -> Bool } (u2) Splitt d -> c = [k] -> Int
+-- { t = a -> b, d = a, d = [k], c = Int, c -> b = Bool -> Bool } (u2) Splitt c -> b = Bool -> Bool
+-- { t = a -> b, d = a, d = [k], c = Int, c = Bool, b = Bool } (u5) Lim inn b = Bool
+-- { t = a -> Bool, d = a, d = [k], c = Int, c = Bool, b = Bool } (u5) Lim inn c = Int
+-- { t = a -> Bool, d = a, d = [k], c = Int, Int = Bool, b = Bool } (u3) Kollisjon Int = Bool, uttrykket har ingen type
+
+-- (c) \g -> \x -> g (g x True)
+--  (           | \g -> \x -> g (g x True)::t     t = a -> b     )
+--  (g::a       | \x -> g (g x True)::b           b = c -> d     )
+--  (g::a, x::c | g (g x True)::d                                )
+--  (g::a, x::c | g x True::e                                    )
+--  (g::a, x::c | True::f                         f = Bool       )
+--  (g::a, x::c | g x::f -> e                                    )
+--  (g::a, x::c | x::i                            i = c          )
+--  (g::a, x::c | g::i -> f -> e                  i -> f -> e = a)
+--  (g::a, x::c | g::e -> d                       e -> d = a     )
+-- { t = a -> b, b = c -> d, f = Bool, i = c, i -> f -> e = a, e -> d = a } (u4) Snu i -> f -> e = a
+-- { t = a -> b, b = c -> d, f = Bool, i = c, a = i -> f -> e, e -> d = a } (u4) Snu e -> d = a
+-- { t = a -> b, b = c -> d, f = Bool, i = c, a = i -> f -> e, a = e -> d } (u5) Lim inn f = Bool
+-- { t = a -> b, b = c -> d, f = Bool, i = c, a = i -> Bool -> e, a = e -> d } (u5) Lim inn i = c
+-- { t = a -> b, b = c -> d, f = Bool, i = c, a = c -> Bool -> e, a = e -> d } (u5) Lim inn a = c -> Bool -> e
+-- { t = a -> b, b = c -> d, f = Bool, i = c, a = c -> Bool -> e, c -> Bool -> e = e -> d } (u2) Splitt c -> Bool -> e = e -> d
+-- { t = a -> b, b = c -> d, f = Bool, i = c, a = c -> Bool -> e, c = e, Bool -> e = d } (u4) Snu Bool -> e = d
+-- { t = a -> b, b = c -> d, f = Bool, i = c, a = c -> Bool -> e, c = e, d = Bool -> e } (u5) Lim inn c = e
+-- { t = a -> b, b = e -> d, f = Bool, i = e, a = e -> Bool -> e, c = e, d = Bool -> e } (u5) Lim inn d = Bool -> e
+-- { t = a -> b, b = e -> Bool -> e, f = Bool, i = e, a = e -> Bool -> e, c = e, d = Bool -> e } (u5) Lim inn b = e -> Bool -> e
+-- { t = a -> e -> Bool -> e, b = e -> Bool -> e, f = Bool, i = e, a = e -> Bool -> e, c = e, d = Bool -> e } (u5) Lim inn a = e -> Bool -> e
+-- { t = (e -> Bool -> e) -> e -> Bool -> e, b = e -> Bool -> e, f = Bool, i = e, a = e -> Bool -> e, c = e, d = Bool -> e } Ferdig!
+-- t = (e -> Bool -> e) -> e -> Bool -> e
+
+{-
+  ### Flere oppgaver i stil med 2024 del 4
+
+  **Huskelapp: Martelli-Montanari med vanlige ord**
+
+  | regel | før | etter | likningen |
+  |---|---|---|---|
+  | (u1) Fjern | `t = t` | (borte) | forsvinner |
+  | (u2) Splitt | `a → b = c → d` | `a = c, b = d` | erstattes av bitene |
+  | (u3) Kollisjon | `Int = Bool`, `Int = a → b` | NO | alt stopper |
+  | (u4) Snu | `a → b = c` | `c = a → b` | erstattes, variabelen til venstre |
+  | (u5) Lim inn | `x = t`, `x` ikke i `t` | bytt `x` med `t` i resten | **blir stående** |
+  | (u6) Sjekk | `x = t`, `x` finnes i `t` | NO | alt stopper |
+
+  Du er ferdig når hver likning er `variabel = type` og ingen av de venstre
+  variablene står noe annet sted. Skriv én regel per linje, med regelnavn.
+-}
+
+{-
+  **D.4.** Bare unifikasjon. Løs mengden, eller vis at den gir NO.
+
+  ```
+  (a) { a = Int,  b = a → a }
+  (b) { a → b = Int → Bool }
+  (c) { a → Int = Bool → b,  c = a → b }
+  (d) { Int → a = b → Bool,  b = Bool }
+  (e) { t = a → b,  a = c → d,  b = c,  d = Int }
+  (f) { a = b → c,  b = Int,  c = a }
+  (g) { a → a = (b → Int) → c,  c = Bool → d }
+  ```
+-}
+
+-- (a) { a = Int,  b = a → a } (u5) Lim inn a = Int
+--     { a = Int, b = Int -> Int } Ferdig!
+-- (b) { a → b = Int → Bool } (u2) Splitt a -> b = Int -> Bool
+--     { a = Int, b = Bool } Ferdig!
+-- (c) { a → Int = Bool → b,  c = a → b } (u2) Splitt a -> Int = Bool -> b
+--     { a = Bool, Int = b, c = a -> b } (u4) Snu Int = b
+--     { a = Bool, b = Int, c = a -> b } (u5) Lim inn a = Bool
+--     { a = Bool, b = Int, c = Bool -> b } (u5) Lim inn b = Int
+--     { a = Bool, b = Int, c = Bool -> Int } Ferdig!
+-- (d) { Int → a = b → Bool,  b = Bool } (u2) Splitt Int -> a = b -> Bool
+--     { Int = b, a = Bool, b = Bool } (u4) Snu Int = b
+--     { b = Int, a = Bool, b = Bool } (u5) Lim inn b = Int
+--     { b = Int, a = Bool, Int = Bool } (u3) Kollisjon Int = Bool, feiltypet og uttrykket har ingen type
+-- (e) { t = a → b,  a = c → d,  b = c,  d = Int } (u5) Lim inn d = Int
+--     { t = a -> b, a = c -> Int, b = c, d = Int } (u5) Lim inn b = c
+--     { t = a -> c, a = c -> Int, b = c, d = Int } (u5) Lim inn a = c -> Int
+--     { t = (c -> Int) -> c, a = c -> Int, b = c, d = Int } Ferdig!
+-- (f) { a = b → c,  b = Int,  c = a } (u5) Lim inn c = a
+--     { a = b -> a, b = Int, c = a } (u6) Occurs in feil a = b -> a, feiltypet og uttrykket har ingen type
+-- (g) { a → a = (b → Int) → c,  c = Bool → d } (u2) Splitt a -> a = (b -> Int) -> c
+--     { a = b -> Int, a = c, c = Bool -> d } (u5) Lim inn a = c
+--     { c = b -> Int, a = c, c = Bool -> d } (u5) Lim inn c = Bool -> d
+--     { Bool -> d = b -> Int, a = Bool -> d, c = Bool -> d } (u2) Splitt Bool -> d = b -> Int
+--     { Bool = b, d = Int, a = Bool -> d, c = Bool -> d } (u4) Snu Bool = B
+--     { b = Bool, d = Int, a = Bool -> d, c = Bool -> d } (u5) Lim inn d = Int
+--     { b = Bool, d = Int, a = Bool -> Int, c = Bool -> Int } Ferdig!
+
+
+{-
+  **D.5–D.14.** Hver oppgave er bygget som 2024 del 4:
+
+  1. Skriv definisjonen med λ-uttrykk.
+  2. Bruk Hindley-Milner og unifikasjon til å avlede typen, eller vis at
+     den ikke har noen type i Haskell.
+
+  Sjekk med `:t` i GHCi bare etter at hele utledningen står på arket.
+-}
+
+{-
+  **D.5.** `id' x = x`
+-}
+
+-- id' = \x -> x
+-- (      | \x -> x::t      t = a -> b)
+-- (x::a  | x::b            b = a     )
+-- { t = a -> b, b = a } (u5) Lim inn b = a
+-- { t = a -> a, b = a } Ferdig!
+-- t = a -> a
+
+{-
+  **D.6.** `konst x y = y`
+-}
+
+-- konst = \x -> \y -> y
+-- (           | \x -> \y -> y::t    t = a -> b)
+-- (x::a       | \y -> y::b          b = c -> d)
+-- (x::a, y::c | y::d                d = c     )
+-- { t = a -> b, b = c -> d, d = c } (u5) Lim inn d = c
+-- { t = a -> b, b = c -> c, d = c } (u5) Lim inn b = c -> c
+-- { t = a -> c -> c, b = c -> c, d = c } Ferdig!
+-- t = a -> c -> c
+
+{-
+  **D.7.** `bruk f x = f x`
+-}
+
+-- bruk = \f -> \x -> f x
+
+{-
+  **D.8.** `tre f g x = g (f x)`
+-}
+
+-- tre = \f -> \g -> \x -> g (f x)
+
+{-
+  **D.9.** `p x y = y x x`   (husk: `y x x` er `(y x) x`)
+-}
+
+-- p = \x -> \y -> (y x) x
+
+{-
+  **D.10.** `q x = x (\y -> y)`   (en lambda inni kroppen: bruk t4 der også)
+-}
+
+-- q = \x -> x (\y -> y)
+
+{-
+  **D.11.** `z f x = f x (f x)`
+-}
+
+-- z = \f -> \x -> f x (f x)
+
+{-
+  **D.12.** `h f x = not (f x x)`   (θ(not) = Bool → Bool)
+-}
+
+-- h = \f -> \x -> not (f x x)
+
+{-
+  **D.13.** `k f = f True (f False True)`   (θ(True) = θ(False) = Bool)
+-}
+
+-- k = \f -> f True (f False True)
+
+{-
+  **D.14.** `fun3 x y = y (x y)`
+-}
+
+-- fun3 = \x -> \y -> y (x y)

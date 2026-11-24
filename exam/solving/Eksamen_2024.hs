@@ -303,7 +303,7 @@ loop stack = do
 
 -- Martelli Montanari
 -- { t = a -> b, b = c -> d, e = c, f = c, a = f -> e -> d } -> lim inn e = c
--- { t = a -> b, b = c -> d, f = c, a = f -> c -> d } -> lim inn f = c
+-- { t = a -> b, b = c -> d, e = c, f = c, a = f -> c -> d } -> lim inn f = c
 -- { t = a -> b, b = c -> d, a = c -> c -> d } -> lim inn b = c -> d
--- { t = a -> c -> d, a = c -> c -> d } -> lim inn a = c -> c -> d
--- { t = (c -> c -> d) -> c -> d } -> Ferdig!
+-- { t = a -> c -> d, e = c, f = c, a = c -> c -> d } -> lim inn a = c -> c -> d
+-- { t = (c -> c -> d) -> c -> d , e = c, f = c, a = c -> c -> d } -> Ferdig!
