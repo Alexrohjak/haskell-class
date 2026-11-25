@@ -129,12 +129,11 @@ type Bok   = [Side]  -- en bok, sider venstre-til-høyre
 
 -- (a)
 antLinjer :: Bok -> Int
-antLinjer x = sum 
+antLinjer = sum . map length
 
 -- (b)
 antOrd :: Bok -> Int
-antOrd x = undefined
-
+antOrd = sum . map (sum . map length)
 
 {-
   **2.2.** Definer funksjon `eqs::Bok->Bok->Bool` som returnerer `True` hvis begge bøkene inneholder identisk tekst, dvs. de samme ordene i den samme rekkefølgen (der tomme linjer (som inneholder ingen ord), tomme sider (som inneholder ingen linjer) og sammenhengende mellomrom ikke spiller noen rolle), og `False` ellers. F.eks., følgende to dokumenter er like
@@ -144,10 +143,11 @@ antOrd x = undefined
   [[["dette","er","første linje"]],[["på","side","en"],["siste","linje"],[]]]
   ```
 
-  selv om det første har 3 sider, med andre siden tom og uten noe tomme linjer, mens det andre har to sider, der ingen er tom mens på den siste er det en tom linje på slutten.
+  selv om det første har 3 sider, med andre side tom og uten noe tomme linjer, mens det andre har to sider, der ingen er tom mens på den siste er det en tom linje på slutten.
 -}
 
-
+eqs :: Bok -> Bok -> Bool
+eqs bokA bokB = concat (concat bokA) == concat (concat bokB)
 
 
 {-
