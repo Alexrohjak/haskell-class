@@ -360,7 +360,9 @@ foersteStore xs = case filter isUpper xs of
   ```
 -}
 
-
+tegnTeller :: String -> [(Char, Int)]
+tegnTeller xs = [(head tegn, length tegn) | tegn <- list]
+  where list = group (sort xs)
 
 
 {-
@@ -373,7 +375,9 @@ foersteStore xs = case filter isUpper xs of
   ```
 -}
 
-
+ordLengder :: String -> [(Int, Int)]
+ordLengder xs = [(head o, length o)| o <- ord]
+  where ord = group (sort (map length (words xs)))
 
 
 {-
@@ -386,7 +390,9 @@ foersteStore xs = case filter isUpper xs of
   ```
 -}
 
-
+unikeOrd :: String -> [String]
+unikeOrd xs = [head ord | ord <- liste, length ord == 1]
+  where liste = group (sort (words xs))
 
 
 {-
@@ -401,7 +407,12 @@ foersteStore xs = case filter isUpper xs of
   ```
 -}
 
-
+vanligste :: String -> String
+vanligste xs = head ord
+  where liste = group (sort (words xs))
+        forekomster = map length liste
+        list = zip forekomster liste
+        (_, ord) = maximum list
 
 
 {-
