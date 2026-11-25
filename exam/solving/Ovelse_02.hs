@@ -319,7 +319,9 @@ brukPaaAlle fs x = map (map kjede) x
   ```
 -}
 
-
+topp :: [Int] -> Maybe Int
+topp [] = Nothing
+topp (x:xs) = Just x 
 
 {-
   **C.2.** Programmer `pop :: [Int] -> Maybe (Int, [Int])` som tar av det
@@ -331,7 +333,9 @@ brukPaaAlle fs x = map (map kjede) x
   ```
 -}
 
-
+pop :: [Int] -> Maybe (Int, [Int])
+pop [] = Nothing
+pop (x:xs) = Just (x, xs)
 
 {-
   **C.3.** Programmer `erTall :: String -> Bool` som sjekker at en streng er
@@ -345,7 +349,9 @@ brukPaaAlle fs x = map (map kjede) x
   ```
 -}
 
-
+erTall :: String -> Bool
+erTall [] = False
+erTall xs = all isDigit xs
 
 {-
   **C.4.** Programmer `kommando :: String -> [Int] -> Maybe [Int]`. Den
