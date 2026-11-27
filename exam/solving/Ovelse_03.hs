@@ -1,3 +1,4 @@
+{-# LANGUAGE DataKinds #-}
 module Ovelse_03 where
 import Data.Char
 import Data.List
@@ -13,6 +14,7 @@ import Data.List
   - C  Sorter, grupper, tell                  (som 1.4 ordTeller)
   - D  Siffer, baser og feilmeldinger         (som 1.5 dec)
   - E  Lister i flere lag                     (som 2.1 antLinjer/antOrd, 2.2 eqs)
+  - T  Binære trær                           (som var_01 del 3, 2017 1.4)
 
   Hver del starter lett og blir gradvis vanskeligere. Den første oppgaven i
   hver del er nesten lik eksamensoppgaven, og de neste vrir litt på den.
@@ -535,7 +537,8 @@ bok1 = [ [["hei","du"],[]], [[]], [["ha","det"]] ]
   ```
 -}
 
-
+antRader :: Ark -> Int
+antRader = sum . map length
 
 
 {-
@@ -548,7 +551,8 @@ bok1 = [ [["hei","du"],[]], [[]], [["ha","det"]] ]
   ```
 -}
 
-
+antTall :: Ark -> Int
+antTall = sum . map (sum . map length)
 
 
 {-
@@ -560,7 +564,8 @@ bok1 = [ [["hei","du"],[]], [[]], [["ha","det"]] ]
   ```
 -}
 
-
+totalSum :: Ark -> Int
+totalSum = sum . map (sum . map sum)
 
 
 {-
@@ -572,7 +577,8 @@ bok1 = [ [["hei","du"],[]], [[]], [["ha","det"]] ]
   ```
 -}
 
-
+lengsteRad :: Tabell -> Int
+lengsteRad = maximum . map length 
 
 
 {-
@@ -584,7 +590,8 @@ bok1 = [ [["hei","du"],[]], [[]], [["ha","det"]] ]
   ```
 -}
 
-
+alleTall :: Ark -> [Int]
+alleTall = concat . concat
 
 
 {-
@@ -599,7 +606,8 @@ bok1 = [ [["hei","du"],[]], [[]], [["ha","det"]] ]
   ```
 -}
 
-
+sammeTall :: Ark -> Ark -> Bool
+sammeTall xs ys = alleTall xs == alleTall ys
 
 
 {-
@@ -612,7 +620,10 @@ bok1 = [ [["hei","du"],[]], [[]], [["ha","det"]] ]
   ```
 -}
 
-
+sammeInnhold :: Ark -> Ark -> Bool
+sammeInnhold xs ys = x == y
+  where x = (sort . alleTall) xs
+        y = (sort . alleTall) ys
 
 
 {-
@@ -624,7 +635,8 @@ bok1 = [ [["hei","du"],[]], [[]], [["ha","det"]] ]
   ```
 -}
 
-
+ordPerSide :: Bok -> [Int]
+ordPerSide = map (sum . map length)
 
 
 {-
@@ -639,7 +651,8 @@ bok1 = [ [["hei","du"],[]], [[]], [["ha","det"]] ]
   ```
 -}
 
-
+fjernTomme :: Bok -> Bok 
+fjernTomme = filter (not . null) . map (filter (not . null))
 
 
 {-
@@ -651,3 +664,269 @@ bok1 = [ [["hei","du"],[]], [[]], [["ha","det"]] ]
   bokTilTekst bok1  = "hei du ha det"
   ```
 -}
+
+
+
+{-
+  ## T  Binære trær
+
+  Samme type som i Eksamen_var_01 del 3:
+
+  ```haskell
+  data Tre a = Tom | Node (Tre a) a (Tre a)
+  ```
+
+  Et tre er enten tomt, eller en node med venstre tre, en verdi og høyre tre.
+
+  **Oppskriften for alle tre-funksjoner:**
+
+  1. Én linje for `Tom` og én for `Node v x h` (av og til en egen linje for
+     bladet `Node Tom x Tom`).
+  2. Tom-linja: hva er svaret for et tomt tre? (0, 1, [], True/False, Tom, Nothing)
+  3. Node-linja: stol på rekursjonen. Tenk at `f v` og `f h` allerede gir
+     riktig svar. Hvordan setter du sammen svaret fra venstre, `x` og svaret
+     fra høyre?
+
+  Svaret er et tall    → `f v ... x ... f h` med `+`, `*`, ...
+  Svaret er en Bool    → `&&` eller `||`
+  Svaret er en liste   → `++`
+  Svaret er et tre     → `Node (f v) ... (f h)`
+  Søketre              → sammenlign med `x` og gå bare ÉN vei
+
+  Treene under brukes i eksemplene:
+
+  ```
+  t1 (et søketre):            t2 (ikke et søketre):
+
+          5                           7
+        /   \                        / \
+       3     8                     -2   0
+      / \     \                        /
+     1   4     9                      6
+  ```
+-}
+
+data Tre a = Tom | Node (Tre a) a (Tre a) deriving (Eq, Show)
+
+t1 :: Tre Int
+t1 = Node (Node (Node Tom 1 Tom) 3 (Node Tom 4 Tom)) 5 (Node Tom 8 (Node Tom 9 Tom))
+
+t2 :: Tre Int
+t2 = Node (Node Tom (-2) Tom) 7 (Node (Node Tom 6 Tom) 0 Tom)
+
+
+{-
+  **T.1.** (På papir, ikke kode.)
+
+  (a) Tegn treet:
+
+  ```haskell
+  Node (Node Tom 'a' (Node Tom 'b' Tom)) 'c' (Node Tom 'd' Tom)
+  ```
+
+  (b) Skriv Haskell-uttrykket for dette treet:
+
+  ```
+        10
+       /  \
+      20   30
+          /
+         40
+  ```
+
+  Sjekk (b) ved å skrive uttrykket i GHCi med `:t`. Det skal ha typen `Tre Integer`
+  (eller `Tre a` med `Num a`).
+-}
+
+
+
+
+{-
+  **T.2.** `produkt :: Tre Int -> Int` ganger sammen alle tallene i treet.
+  Tenk over hva det tomme treet må gi for at gangingen skal bli riktig.
+
+  ```haskell
+  produkt t1   = 4320
+  produkt Tom  = 1
+  ```
+-}
+
+
+
+
+{-
+  **T.3.** `antallStorre :: Int -> Tre Int -> Int` teller hvor mange tall i
+  treet som er større enn `n`.
+
+  ```haskell
+  antallStorre 4 t1  = 3      -- 5, 8 og 9
+  antallStorre 0 t2  = 2      -- 7 og 6
+  ```
+-}
+
+
+
+
+{-
+  **T.4.** `allePositive :: Tre Int -> Bool` sjekker at alle tallene i treet
+  er større enn 0.
+
+  ```haskell
+  allePositive t1   = True
+  allePositive t2   = False
+  allePositive Tom  = True
+  ```
+-}
+
+
+
+
+{-
+  **T.5.** `pluss :: Int -> Tre Int -> Tre Int` legger `n` til hvert tall.
+  Treet skal ha samme form som før.
+
+  ```haskell
+  pluss 10 t2  = Node (Node Tom 8 Tom) 17 (Node (Node Tom 16 Tom) 10 Tom)
+  ```
+-}
+
+
+
+
+{-
+  **T.6.** `mapT :: (a -> b) -> Tre a -> Tre b` bruker en funksjon på hvert
+  element, som `map` på lister. Skriv den, og definer så `pluss'` med ett
+  enkelt kall til `mapT`.
+
+  ```haskell
+  mapT even t2               = Node (Node Tom True Tom) False (Node (Node Tom True Tom) True Tom)
+  pluss' 10 t2 == pluss 10 t2  = True
+  ```
+-}
+
+
+
+
+{-
+  **T.7.** `blader :: Tre a -> [a]` gir verdiene i alle bladene (noder uten
+  barn), fra venstre mot høyre. Du trenger en egen linje for bladet.
+
+  ```haskell
+  blader t1  = [1,4,9]
+  blader t2  = [-2,6]
+  ```
+-}
+
+
+
+
+{-
+  **T.8.** `nivaa :: Int -> Tre a -> [a]` gir alle verdiene som ligger på
+  dybde `n`, fra venstre mot høyre. Roten ligger på dybde 0, barna på dybde 1,
+  og så videre. (Tips: hva er dybde `n` i hele treet, sett fra et barn?)
+
+  ```haskell
+  nivaa 0 t1  = [5]
+  nivaa 1 t1  = [3,8]
+  nivaa 2 t1  = [1,4,9]
+  nivaa 3 t1  = []
+  nivaa 2 t2  = [6]
+  ```
+-}
+
+
+
+
+{-
+  **T.9.** Fra nå av er treet et *søketre*: for hver node `Node v x h` er alt
+  i `v` mindre enn `x`, og alt i `h` er større enn `x`.
+
+  `finnes :: Ord a => a -> Tre a -> Bool` sjekker om `y` finnes i et søketre.
+  Den skal gå bare ÉN vei ned i treet: sammenlign `y` med `x` og velg side.
+
+  ```haskell
+  finnes 4 t1  = True       -- 5 → venstre → 3 → høyre → 4
+  finnes 7 t1  = False      -- 5 → høyre → 8 → venstre → Tom
+  finnes 9 t1  = True
+  ```
+-}
+
+
+
+
+{-
+  **T.10.** `stiTil :: Ord a => a -> Tre a -> Maybe [a]` gir stien fra roten
+  ned til `y` i et søketre, eller `Nothing` hvis `y` ikke finnes.
+  (Tips: kall `stiTil` på riktig side og bruk `case` på svaret. Hvis du får
+  `Just` en sti nedenfra, hva må du legge foran den?)
+
+  ```haskell
+  stiTil 4 t1  = Just [5,3,4]
+  stiTil 9 t1  = Just [5,8,9]
+  stiTil 5 t1  = Just [5]
+  stiTil 7 t1  = Nothing
+  ```
+-}
+
+-- egen oppgave med Johannes
+
+data BinTree a = Leaf a | Branch (BinTree a) a (BinTree a)
+  deriving (Show)
+
+tavle :: BinTree Int
+tavle = Branch (Branch (Leaf 1) 3 (Leaf 4)) 5 (Leaf 7) 
+
+treeSum :: BinTree Int -> Int
+treeSum (Leaf x)         = x
+treeSum (Branch t1 x t2) = x + y + z
+  where y = treeSum t1
+        z = treeSum t2
+
+treeNodes :: BinTree Int -> Int
+treeNodes (Leaf _) = 1 
+treeNodes (Branch t1 _ t2) = y + z + 1 
+  where y = treeNodes t1 
+        z = treeNodes t2 
+
+foldBinTree :: (a -> b) -> (b -> a -> b -> b) -> BinTree a -> b
+foldBinTree l b (Leaf x)       = l x
+foldBinTree l b (Branch v x h) = b (foldBinTree l b v) x (foldBinTree l b h) 
+
+idBinTree = foldBinTree Leaf Branch
+
+treeSumF :: BinTree Int -> Int
+treeSumF = foldBinTree (id) (\x y z -> x + y + z)
+
+treeCountF :: BinTree a -> Int
+treeCountF = foldBinTree (const 1) (\x _ y -> x + y + 1)
+
+
+data BPlusTree a = Blad a | Gren [BPlusTree a]
+
+tavle2 = Gren [
+  Blad 1
+  , Blad 2
+  , Gren [Blad 5]
+  , Blad 8]
+
+bpTreeSum :: BPlusTree Int -> Int
+bpTreeSum (Blad a) = a
+bpTreeSum (Gren xs) = sum $ map bpTreeSum xs
+-- bpTreeSum (Gren xs) = (sum . map bpTreeSum) xs
+
+bpTreeCount :: BPlusTree Int -> Int
+bpTreeCount (Blad a) = 1
+bpTreeCount (Gren xs) = 1 + sum x 
+  where x = map bpTreeCount xs
+
+foldBPTree :: (a -> b) -> ([b] -> b) -> BPlusTree a -> b
+foldBPTree l b (Blad x) = l x
+foldBPTree l b (Gren xs) = b $ map (foldBPTree l b) xs
+
+idBpTree = foldBPTree Blad Gren
+
+bpTreeSumF :: BPlusTree Int -> Int
+bpTreeSumF xs = foldBPTree (id) (sum) xs
+
+bpTreeCountF :: BPlusTree a -> Int
+bpTreeCountF = foldBPTree (const 1) ((+1) . sum)
