@@ -438,3 +438,135 @@ teller n = do
       then return()
     else
       teller (read linje)
+
+
+{-
+  ## E  Komposisjon: `$` og `(.)`
+
+  Hver funksjon under er skrevet med vanlige parenteser. Skriv den om to
+  ganger, slik at den gjør nøyaktig det samme:
+
+  - `navn'`  med `$`
+  - `navn''` med `(.)`
+
+  Eksempel:
+
+  ```haskell
+  sumOfLengths   xs = sum (map length xs)        -- original
+  sumOfLengths'  xs = sum $ map length xs        -- med $
+  sumOfLengths'' xs = (sum . map length) xs      -- med (.)
+  ```
+
+  Huskeregler:
+
+  - `f $ g x`   =  `f (g x)`   ($ = "regn ut alt til høyre først")
+  - `(f . g) x` =  `f (g x)`   (. limer funksjoner; argumentet står utenfor)
+
+  Sjekk i GHCi at originalen og dine to versjoner gir samme svar.
+
+  **Bonus:** når `(.)`-versjonen har argumentet helt sist på begge sider av
+  `=`, kan du stryke det: `antallOrd = length . words`.
+-}
+
+{-
+  **E.1.** Antall positive tall.
+
+  ```haskell
+  antallPositive [3,-1,0,5]  = 2
+  ```
+-}
+
+antallPositive :: [Int] -> Int
+antallPositive xs = length (filter (>0) xs)
+
+antallPositive' :: [Int] -> Int
+antallPositive' xs = length $ filter (>0) xs
+
+antallPositive'' :: [Int] -> Int
+antallPositive'' xs = (length . (filter (>0))) xs
+
+
+{-
+  **E.2.** Antall ord i en tekst.
+
+  ```haskell
+  antallOrd "en to tre"  = 3
+  ```
+-}
+
+antallOrd :: String -> Int
+antallOrd s = length (words s)
+
+antallOrd' :: String -> Int
+antallOrd' s = length $ words s
+
+antallOrd'' :: String -> Int
+antallOrd'' s = (length . words) s
+
+{-
+  **E.3.** Største tall etter at alle er doblet.
+
+  ```haskell
+  storsteDobbel [3,7,2]  = 14
+  ```
+-}
+
+storsteDobbel :: [Int] -> Int
+storsteDobbel xs = maximum (map (*2) xs)
+
+storsteDobbel' :: [Int] -> Int
+storsteDobbel' xs = maximum $ map (*2) xs
+
+storsteDobbel'' :: [Int] -> Int
+storsteDobbel'' xs = (maximum . (map (*2))) xs
+
+{-
+  **E.4.** Første ord i en tekst.
+
+  ```haskell
+  forsteOrd "hei på deg"  = "hei"
+  ```
+-}
+
+forsteOrd :: String -> String
+forsteOrd s = head (words s)
+
+forsteOrd' :: String -> String
+forsteOrd' s = head $ words s
+
+forsteOrd'' :: String -> String
+forsteOrd'' s = (head . words) s
+
+{-
+  **E.5.** Snu rekkefølgen på ordene. (Tre funksjoner!)
+
+  ```haskell
+  baklengsOrd "en to tre"  = "tre to en"
+  ```
+-}
+
+baklengsOrd :: String -> String
+baklengsOrd s = unwords (reverse (words s))
+
+baklengsOrd' :: String -> String
+baklengsOrd' s = unwords $ reverse (words s)
+
+baklengsOrd'' :: String -> String
+baklengsOrd'' s = (unwords . reverse) (words s)
+
+{-
+  **E.6.** Summen av kvadratene av partallene. (Tre funksjoner!)
+
+  ```haskell
+  sumKvadrater [1,2,3,4]  = 20      -- 2^2 + 4^2 = 4 + 16
+  ```
+-}
+
+sumKvadrater :: [Int] -> Int
+sumKvadrater xs = sum (map (^2) (filter even xs))
+
+sumKvadrater' :: [Int] -> Int
+sumKvadrater' xs = sum $ map (^2) (filter even xs)
+
+sumKvadrater'' :: [Int] -> Int
+sumKvadrater'' xs = (sum . (map (^2))) (filter even xs)
