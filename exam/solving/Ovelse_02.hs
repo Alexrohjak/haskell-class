@@ -375,7 +375,17 @@ erTall xs = all isDigit xs
   ```
 -}
 
+kommando :: String -> [Int] -> Maybe [Int]
+kommando f xs = func' f xs
 
+func' :: String -> [Int] -> Maybe [Int]
+func' "dup" (x:xs) = Just (x : (x:xs))
+func' "swap" (x:y:xs) = Just (y:x:xs) 
+func' "drop" (x:xs) = Just xs
+func' "-" (x:y:xs) = Just (y - x:xs)
+func' "+" (x:y:xs) = Just (y + x:xs)
+func' "*" (x:y:xs) = Just (y * x:xs)
+func' n xs = if erTall n then Just ((read n) : xs) else Nothing
 
 {-
   **C.5.** Programmer `kjorAlle :: [String] -> [Int] -> Maybe [Int]` som
@@ -389,7 +399,11 @@ erTall xs = all isDigit xs
   ```
 -}
 
-
+kjorAlle :: [String] -> [Int] -> Maybe [Int]
+kjorAlle [] tall = Just tall
+kjorAlle (x:xs) tall = case kommando x tall of
+  Nothing -> Nothing
+  Just ny -> kjorAlle xs ny
 
 {-
   **C.6.** Programmer `evalPostfiks :: String -> Maybe Int` som regner ut et
@@ -405,6 +419,12 @@ erTall xs = all isDigit xs
   ```
 -}
 
+evalPostfiks :: String -> Maybe Int
+evalPostfiks [] = Nothing
+evalPostfiks xs = case kjorAlle (words xs) [] of
+  Nothing -> Nothing
+  Just [x] -> Just x 
+  _ -> Nothing
 
 
 {-
@@ -424,7 +444,14 @@ erTall xs = all isDigit xs
   ```
 -}
 
+summerLinjer :: IO ()
+summerLinjer = hjelp 0
 
+    
+
+hjelp :: Int -> IO ()
+hjelp s = undefined
+  
 
 {-
   **C.8.** `stabelMaskin :: IO ()` fungerer som `eval` fra 2024, men bruker
