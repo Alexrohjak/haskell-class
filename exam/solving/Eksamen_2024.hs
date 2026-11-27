@@ -55,7 +55,7 @@ import Data.Char
 -- (a) = ["ab","cd","","efg"] -> liste komperehensjon som tar ett og ett element fra xss og legger det inn i listen, får samme resultat
 -- (b) = "abcdefg" -> først blir vært element fra xss hentet selv, så "ab" eller "cd" etc, så blir hvert av disse elementene brutt opp i x, så første element fra alle xs blir hentet som 'a' eller 'b', "" er ingenting så blir droppet. en [Char] == String
 -- (c) = "Feil" -> con tar listen og gjør den ett element mindre for hver iterasjon, til slutt prøver tail å fjerne første element fra en tom liste, som kaster en feil
--- (d) = [(++) "ab", (++) "cd", (++) "", (++) "efg"] -> (++) funksjonen forventer 2 parametere, men får bare en, så delvis andvendelse skjer
+-- (d) = ["ab" (++), "cd" (++), "" (++), "efg" (++)] -> (++) funksjonen forventer 2 parametere, men får bare en, så delvis andvendelse skjer
 
 
 
@@ -133,6 +133,8 @@ zip' xs ys  = zipWith' (,) xs ys
 ap :: [b -> b] -> b -> b
 ap fs x = (foldr (.) id fs) x
 
+-- ap fs x = foldr ($) x fs
+
 
 {-
   **2.3.** Programmer funksjon `apl::[b->b]->[b]->[b]` som anvender funksjoner fra listen i det første argumentet (fra høyre til venstre; den siste funksjonen i listen anvendes først) på hvert element i den andre listen. F.eks.:
@@ -145,6 +147,7 @@ ap fs x = (foldr (.) id fs) x
 
 apl :: [b -> b] -> [b] -> [b]
 apl fs xs = map (ap fs) xs 
+-- apl fs xs = [ap fs x | x <- xs]
 
 
 {-
@@ -216,7 +219,6 @@ steg "-" (x:y:xs) = Just (y - x : xs)
 steg "-" _ = Nothing
 steg "*" (x:y:xs) = Just (y * x : xs)
 steg "*" _ = Nothing
--- steg "/" (x:y:xs) = y `div` x : xs
 steg x xs 
   | all isDigit x = Just (read x : xs)
   | otherwise = Nothing
@@ -234,9 +236,6 @@ loop stack = do
       Just nyStabel -> do
         print nyStabel
         loop nyStabel
-
-
-
 
 
 {-
