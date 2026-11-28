@@ -58,6 +58,8 @@ import Data.List
   (a) `[11,21,12,22,13,23]`  (b) `[11,21,13,23]`  (c) `[11,13,21,23]`  (d) `[31,32,33]`
 -}
 
+-- (b) [11, 21, 13, 23]
+
 
 {-
   **1.2.** Uttrykket `[(x,y) | x <- [1..3], y <- "ab", odd x]` evaluerer til:
@@ -67,6 +69,8 @@ import Data.List
   (c) `[(1,'a'),(3,'a'),(1,'b'),(3,'b')]`
   (d) typefeil
 -}
+
+-- (b) [(1, a), (1, b), (3, a), (3, b)]
 
 
 {-
@@ -81,6 +85,12 @@ import Data.List
   (f) `let ys = 0 : zipWith (+) ys [1..] in take 5 ys`
 -}
 
+-- (a) = [1, 4, 9], takeWhile henter alle verdier under 10 fra en liste som er kvadretet av alle positive tall 1...
+-- (b) = [1, 4, 9...], tar alle verdiene fra listen som passer predikatet, men så vet ikke filter at det ikke finnes flere verdier under 10, så den fortsetter uendelig videre
+-- (c) = [1, 3, 9, 27], vi ganger alle elementene i xs med 3, og legger svaret på baksiden uendelig, men stopper etter 4 siden det er take 4
+-- (d) = ingen avslutning, først finner filter aldri noen partall så den itererer uendelig gjennom den uendelige listen
+-- (e) = 2, to elementer i listen, returnerer 2
+-- (f) = [0, 1, 3, 6, 10], zipWith legger sammen elementene fra [1..] og ys, så den begynner med å plusse sammen 1 og 0, take 5 stopper når zipWith har tatt de første 5 fra ys
 
 {-
   **1.4.** ⭐ Hva blir resultatet av `f [1,2,3]` med hver av definisjonene?
@@ -91,6 +101,10 @@ import Data.List
   (d) `f xs = [x | (x,i) <- zip xs [0..], odd i]`
 -}
 
+-- (a) = [3, 2, 1], acc er den tomme listen, og vi legger til hvert element fra listen inn i en ny liste fra høyre til venstre
+-- (b) = [1, 1, 2, 2, 3, 3]
+-- (c) = [3, 2, 1], foldl begynner fra venstre, legger på elementene fra listen på acc helt frem
+-- (d) = [2], zip setter indexen på alle elementene i listen, og henter elementene der indexen er oddetall
 
 {-
   **1.5.** Regn ut for hånd. Skriv parentesene først.
@@ -103,6 +117,12 @@ import Data.List
   (f) `zipWith ($) [(+1), (*2)] [10,20,30]`
 -}
 
+-- (a) = 2
+-- (b) = -6
+-- (c) = 5
+-- (d) = [2, 4, 6]
+-- (e) = [3, 5, 7]
+-- (f) = [11, 40]
 
 {-
   **1.6.** ⭐ Angi typen til hvert uttrykk (uten klasse-begrensninger der det
@@ -115,6 +135,18 @@ import Data.List
   (e) `\f -> f (f True)`
   (f) `\f x -> f x x`
 -}
+
+-- (a)  = map fst :: [(x, y)] -> [x]
+-- (a') = map not :: [Bool] -> [Bool]
+-- (b)  = (:) 'x' :: [Char] -> [Char]
+-- (b') = replicate 2 :: a -> [a] 
+-- (c)  = zipWith ($) :: [(p -> q)] -> [p] -> [q] 
+-- (c') = zipWith (,) :: [a] -> [b] -> [(a, b)]
+-- (d)  = (. snd) :: (y -> c) -> (x, y) -> c
+-- (d') = (. length) :: (Int -> c) -> [t] -> c
+-- (e)  = \f -> f (f True) :: (Bool -> Bool) -> Bool
+-- (e') = \g -> not (g 'a') :: (Char -> Bool) -> Bool
+-- (f)  = \f x -> (f x) x :: (a -> a -> b) -> a -> b
 
 
 
@@ -146,6 +178,10 @@ import Data.List
   ```
 -}
 
+hverAndre :: [a] -> [a]
+hverAndre [] = [] 
+hverAndre (x:y:xs) = x : hverAndre xs
+hverAndre xs = xs
 
 {-
   **2.2.** `veksle :: [a] -> [a] -> [a]` tar annenhver fra hver liste. Når den
@@ -157,6 +193,10 @@ import Data.List
   ```
 -}
 
+veksle :: [a] -> [a] -> [a]
+veksle [] ys = ys
+veksle xs [] = xs
+veksle (x:xs) (y:ys) = x : y : veksle xs ys
 
 {-
   **2.3.** ⭐ `flett :: Ord a => [a] -> [a] -> [a]` fletter to sorterte lister
@@ -166,6 +206,13 @@ import Data.List
   flett [1,4,9] [2,3,10,11]  = [1,2,3,4,9,10,11]
   ```
 -}
+
+flett :: Ord a => [a] -> [a] -> [a]
+flett [] ys = ys
+flett xs [] = xs
+flett (x:xs) (y:ys) 
+  | x <= y = x : flett xs (y:ys)
+  | otherwise = y : flett xs ys
 
 
 {-
@@ -183,6 +230,20 @@ import Data.List
   Hvorfor trenger `msort` *både* `[]` og `[x]` som basistilfeller? Svar i en kommentar.
 -}
 
+-- (a)
+halver :: [a] -> ([a], [a])
+halver xs = splitAt (length xs `div` 2) xs
+
+-- (b)
+msort :: Ord a => [a] -> [a]
+msort [] = []
+msort [x] = [x]
+msort xs = flett (msort a) (msort b)
+  where (a, b) = halver xs
+
+  -- vi trenger to basistilfeller her siden en tom liste og en liste som bare har 1 element er teknisk sett sortert. 
+  -- Man kan ikke endre på rekkefølgen til verken av disse to listene. Samtidig, om msort kommer til en ugjevn liste, flett (msort []) (msort (x))
+  -- kommer den til å uendelig gå gjennom listen uten basistilfeller for begge to sider
 
 {-
   **2.5.** ⭐ `settInnOveralt :: a -> [a] -> [[a]]` setter `x` inn på hver mulige
@@ -197,6 +258,9 @@ import Data.List
   Tips: den første løsningen er alltid `x:y:ys`. Hvor kommer resten fra?
 -}
 
+settInnOveralt :: a -> [a] -> [[a]]
+settInnOveralt x [] = [[x]]
+settInnOveralt x (y:ys) = (x:y:ys) : map (y:) (settInnOveralt x ys)
 
 {-
   **2.6.** ⭐ `delmengder :: [a] -> [[a]]` gir alle delmengdene (delsekvensene)
@@ -210,6 +274,10 @@ import Data.List
   (Rekkefølgen kan være en annen hos deg. Det viktige er at alle 8 er med.)
 -}
 
+delmengder :: [a] -> [[a]]
+delmengder [] = [[]]
+delmengder (x:xs) = map (x:) r ++ r
+  where r = delmengder xs
 
 {-
   **2.7.** `summerTil :: Int -> [Int] -> [[Int]]` gir alle delmengdene med
@@ -221,6 +289,8 @@ import Data.List
   ```
 -}
 
+summerTil :: Int -> [Int] -> [[Int]]
+summerTil s xs = filter (\ys -> s == sum ys) (delmengder xs)
 
 {-
   **2.8.** ★ `velg :: Int -> [a] -> [[a]]` gir alle måter å velge `k` elementer
@@ -233,6 +303,13 @@ import Data.List
   velg 4 "abc"   = []
   ```
 -}
+
+velg :: Int -> [a] -> [[a]]
+velg 0 xs = [[]]
+velg _ [] = []
+velg k (x:xs) 
+  | k > length (x:xs) = []
+  | otherwise = map (x:) (velg (k - 1) xs) ++ (velg k xs)
 
 
 
@@ -266,6 +343,15 @@ import Data.List
   ```
 -}
 
+-- (a)
+nGanger :: Int -> (a -> a) -> a -> a
+nGanger 0 _ x = x
+nGanger n f x = nGanger (n - 1) f (f x)
+
+-- (b)
+nGangerF n f x = foldr (\acc x -> f x) x (n - 1)
+nGanger' n f x = (n . f) x
+nGangerI n f x = replicate n (f x)
 
 {-
   **3.2.** `differanser :: [Int] -> [Int]` gir forskjellen mellom hvert nabopar,
@@ -277,6 +363,10 @@ import Data.List
   ```
 -}
 
+differanser :: [Int] -> [Int]
+differanser [] = []
+differanser [x] = []
+differanser xs = zipWith (-) xs (differanser xs)
 
 {-
   **3.3.** `erSortert :: Ord a => [a] -> Bool` med `zipWith` og `and`.
