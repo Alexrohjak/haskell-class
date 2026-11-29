@@ -349,9 +349,250 @@ nGanger 0 _ x = x
 nGanger n f x = nGanger (n - 1) f (f x)
 
 -- (b)
-nGangerF n f x = foldr (\acc x -> f x) x (n - 1)
-nGanger' n f x = (n . f) x
-nGangerI n f x = replicate n (f x)
+nGanger' n f x = foldr (.) (id) (replicate n f) x
+
+-- ----------------------------------------------------------------------------
+-- 3F  Foldtrening: x, acc og parentesene (ekstra, før 3.2)
+-- ----------------------------------------------------------------------------
+
+{-
+  ## 3F  Foldtrening
+
+  Tavla: i hvert steg visker du ut `acc` og skriver det lambdaen gir tilbake.
+  Den gamle `acc` legges ikke til noe. Den er allerede med inni den nye.
+
+  | | foldr | foldl |
+  |---|---|---|
+  | Lambda | `\x acc -> ...` | `\acc x -> ...` |
+  | `acc` betyr | svaret for resten (til høyre) | svaret så langt (til venstre) |
+  | Første steg bruker | siste element og startverdien | startverdien og første element |
+
+  Parentesene: står `acc` til høyre i lambdaen (`x : acc`), vokser de mot
+  høyre: `3 : (2 : (1 : []))`. Står `acc` til venstre (`acc ++ x`), vokser de
+  mot venstre: `(("" ++ "a") ++ "b") ++ "c"`.
+
+  Kortform: `foldr (op) e` = `foldr (\x acc -> x op acc) e`
+            `foldl (op) e` = `foldl (\acc x -> acc op x) e`
+
+  **Del I (papir):** for hver oppgave skriver du (1) tavle-tabellen
+  (`acc`, `x`, ny `acc`), (2) uttrykket med alle parentesene og (3) svaret.
+  Skriv det i en kommentar FØR du sjekker i GHCi.
+-}
+
+{-
+  **F.1.** `foldr (\x acc -> acc - x) 0 [1,2,3]`
+  (Obs: det er foldr, men `acc` står til venstre i lambdaen.)
+-}
+
+-- ((acc - x3) - x2) - x1
+-- ((0 - 3) - 2) - 1 = ((-3) - 2) - 1 = -6
+
+{-
+  **F.2.** `foldl (\acc x -> 2*acc + x) 0 [1,1,0]`
+-}
+
+-- 2* (2* (2*acc + x1) + x2) + x3 = 2* (2* (2*0 + 1) + 1) + 0
+-- 2* (2* (1) + 1) + 0 = 2* (3) + 0 = 6 
+
+{-
+  **F.3.** `foldr (\x acc -> if x > 0 then x : acc else acc) [] [3,-1,4,-5]`
+-}
+
+-- 3 : (4 : []) = [3, 4] 
+
+{-
+  **F.4.** `foldl (\acc x -> acc ++ [x, x]) [] "ab"`
+-}
+
+-- ([] ++ ['a', 'a']) ++ ['b', 'b'] = "aabb"
+
+
+{-
+  **F.5.** `foldr (\x acc -> [x] : acc) [] "hei"`
+-}
+
+-- ['h'] : (['e'] : (['i'] : [])) = [['h'], ['e'], ['i']]
+
+
+{-
+  **F.6.** To nesten like:
+
+  (a) `foldl (\acc x -> x) 0 [7,8,9]`
+  (b) `foldr (\x acc -> x) 0 [7,8,9]`
+
+  Hvorfor blir svarene forskjellige?
+-}
+
+-- (a)
+-- 9
+
+-- (b)
+-- 7
+
+-- svarene er forskjellige fordi foldl itererer fra venstre, og foldr fra høyre
+
+{-
+  **F.7.** Akkumulatoren kan være et par. Paret tas fra hverandre i lambdaen:
+
+  `foldr (\x (s, n) -> (s + x, n + 1)) (0, 0) [5,1,3]`
+
+  Tabellen har nå to kolonner for acc: `s` og `n`.
+-}
+
+-- ((((0 + 3) + 1) + 5), (((0 + 1) + 1) + 1)) = (9, 3)
+
+{-
+  **Del II: kortform og lambda**
+
+  **F.8.** Skriv ut med lambda, og regn ut svaret:
+
+  (a) `foldr (:) [] [1,2,3]`
+  (b) `foldr max 0 [3,7,2]`
+  (c) `foldl (-) 100 [10,20]`
+  (d) `foldr (&&) True [True,False]`
+
+  Og motsatt, skriv med kortform:
+
+  (e) `foldr (\x acc -> x * acc) 1`
+  (f) `foldl (\acc x -> acc + x) 0`
+
+  (g) `foldl (\acc x -> x : acc) []` kan IKKE skrives som `foldl (:) []`.
+      Hvorfor ikke? (Tips: skriv ut `foldl (:) []` med lambda, og se på
+      hvilken side av `:` lista havner.)
+-}
+
+-- (a) = foldr (\x acc -> x : acc) [] [1,2,3] = [1,2,3]
+-- (b) = foldr (\x acc -> max x acc) 0 [3,7,2] = 7
+-- (c) = foldl (\acc x -> acc - x) 100 [10,20] = 70
+-- (d) = foldr (\x acc -> x && acc) True [True,False] = False
+
+-- (e) = foldr (*) 1
+-- (f) = foldl (+) 0
+
+-- (g) foldl (:) [] = foldl (\acc x -> acc : x) [] [1,2,3] -> (([] : 1) : 2) : 3 = [3,2,1]
+-- med foldl kjører koden fra venstre til høyre som da flipper rekkefølgen
+
+
+{-
+  **Del III: kod med fold**
+
+  Hver oppgave er ett kall til `foldr` eller `foldl` (det står hvilken), uten
+  egen rekursjon. Start med å skrive tavle-tabellen for det første eksempelet,
+  og finn ut hva ny `acc` skal være. Da har du lambdaen.
+-}
+
+{-
+  **F.9.** `lengdeF :: [a] -> Int` med `foldr`. Elementet selv bryr du deg
+  ikke om.
+
+  ```haskell
+  lengdeF "hei"  = 3
+  lengdeF []     = 0
+  ```
+-}
+
+lengdeF :: [a] -> Int
+lengdeF xs = foldr (\_ acc -> acc + 1) 0 xs
+
+
+{-
+  **F.10.** `kvadraterF :: Int -> [Int]` med `foldr` over `[1..n]`.
+
+  ```haskell
+  kvadraterF 4  = [1,4,9,16]
+  kvadraterF 0  = []
+  ```
+-}
+
+kvadraterF :: Int -> [Int]
+kvadraterF n = foldr (\x acc -> x^2 : acc) [] [1..n]
+
+{-
+  **F.11.** `erstattF :: Eq a => a -> a -> [a] -> [a]` bytter ut alle `a` med
+  `b`, med `foldr`.
+
+  ```haskell
+  erstattF 'a' 'o' "banan"  = "bonon"
+  erstattF 0 9 [0,1,0]      = [9,1,9]
+  ```
+-}
+
+erstattF :: Eq a => a -> a -> [a] -> [a]
+erstattF a b xs = foldr (\x acc -> if x == a then b : acc else x : acc) [] xs
+
+{-
+  **F.12.** `sisteF :: [a] -> Maybe a` gir siste element, med `foldl`.
+  (Tips: se på F.6 (a). Hva må startverdien være?)
+
+  ```haskell
+  sisteF [1,2,3]  = Just 3
+  sisteF ""       = Nothing
+  ```
+-}
+
+sisteF :: [a] -> Maybe a
+sisteF xs = foldl (\acc x -> Just x) Nothing xs
+
+
+{-
+  **F.13.** ⭐ `snittF :: [Double] -> Double` gir gjennomsnittet, med ÉN `foldr`
+  som har et par `(sum, antall)` som akkumulator (se F.7). Du kan anta at
+  lista ikke er tom. Etter folden deler du. Det kan gjøres med `where` eller
+  `let`. (Dette er oppvarming til 3.6.)
+
+  ```haskell
+  snittF [2,4,9]  = 5.0
+  snittF [1,2]    = 1.5
+  ```
+-}
+
+snittF :: [Double] -> Double
+snittF xs = snitt
+  where snitt = sum / antall
+        (sum, antall) = foldr (\x (sum, antall) -> (x + sum, antall + 1)) (0, 0) xs
+
+snittFl xs = sum `div` antall
+  where sum = foldr (+) 0 xs
+        antall = length xs
+
+
+{-
+  **F.14.** ⭐ `komprimerF :: Eq a => [a] -> [a]` fjerner like naboer, med `foldr`.
+  (Tips: `acc` er resten, ferdig komprimert. Se på det første elementet i
+  `acc`. Er det lik `x`? Bruk `case acc of`.)
+
+  ```haskell
+  komprimerF "aaabccaa"  = "abca"
+  komprimerF [1,1,2,1]   = [1,2,1]
+  komprimerF ""          = ""
+  ```
+-}
+
+komprimerF :: Eq a => [a] -> [a]
+komprimerF xs = foldr (\x acc -> case acc of 
+  [] -> [x]
+  (y:_) -> if x == y then acc else x : acc
+  ) [] xs
+
+
+{-
+  **F.15.** ★ `lopendeSum :: [Int] -> [Int]` med `foldl`. Hvert tall i svaret
+  er summen av alt fram til og med den plassen.
+  (Tips: `acc` er lista så langt. Du trenger det siste tallet i den, og
+  tom `acc` må behandles for seg.)
+
+  ```haskell
+  lopendeSum [1,2,3,4]   = [1,3,6,10]
+  lopendeSum [5,-5,5]    = [5,0,5]
+  lopendeSum []          = []
+  ```
+-}
+
+lopendeSum :: [Int] -> [Int]
+lopendeSum xs = foldl (\acc x -> case acc of
+  [] -> [x]
+  _ -> acc ++ [last acc + x]  
+  ) [] xs
 
 {-
   **3.2.** `differanser :: [Int] -> [Int]` gir forskjellen mellom hvert nabopar,
@@ -364,9 +605,7 @@ nGangerI n f x = replicate n (f x)
 -}
 
 differanser :: [Int] -> [Int]
-differanser [] = []
-differanser [x] = []
-differanser xs = zipWith (-) xs (differanser xs)
+differanser xs = zipWith (-) (drop 1 xs) xs
 
 {-
   **3.3.** `erSortert :: Ord a => [a] -> Bool` med `zipWith` og `and`.
@@ -377,6 +616,9 @@ differanser xs = zipWith (-) xs (differanser xs)
   erSortert []         = True
   ```
 -}
+
+erSortert :: Ord a => [a] -> Bool
+erSortert xs = and (zipWith (<=) xs (drop 1 xs))
 
 
 {-
@@ -389,6 +631,9 @@ differanser xs = zipWith (-) xs (differanser xs)
   ```
 -}
 
+mapIndeks :: (Int -> a -> b) -> [a] -> [b]
+mapIndeks f xs = zipWith (f) [0..] xs
+
 
 {-
   **3.5.** ⭐ `takeWhileF :: (a -> Bool) -> [a] -> [a]` med `foldr`.
@@ -399,6 +644,8 @@ differanser xs = zipWith (-) xs (differanser xs)
   ```
 -}
 
+takeWhileF :: (a -> Bool) -> [a] -> [a]
+takeWhileF p xs = foldr (\x acc -> if p x then x : acc else []) [] xs
 
 {-
   **3.6.** ⭐ `partisjon :: (a -> Bool) -> [a] -> ([a],[a])` med `foldr`.
@@ -410,6 +657,9 @@ differanser xs = zipWith (-) xs (differanser xs)
   partisjon isUpper "HeLLo" = ("HLL","eo")
   ```
 -}
+
+partisjon :: (a -> Bool) -> [a] -> ([a], [a])
+partisjon p xs = foldr (\x (ja, nei) -> if p x then (x: ja, nei) else (ja, x: nei)) ([], []) xs
 
 
 {-
@@ -423,6 +673,8 @@ differanser xs = zipWith (-) xs (differanser xs)
   ```
 -}
 
+lengsteOrd :: String -> String
+lengsteOrd xs = foldr (\x acc -> if length x >= length acc then x else acc) [] (words xs)
 
 {-
   **3.8.** Skriv om med `(.)`, uten å nevne argumentet (punktfri):
@@ -436,6 +688,18 @@ differanser xs = zipWith (-) xs (differanser xs)
   (d) `f4 = reverse . map negate . takeWhile (> 0)`
 -}
 
+-- (a)
+f1 = sum . map (^2) . (filter odd)
+
+-- (b)
+f2 = length . (filter (== ' '))
+
+-- (c)
+f3 = map (map toUpper) . filter (not . null)
+
+-- (d)
+f4 xs = reverse (map negate (takeWhile (> 0) xs))
+
 
 {-
   **3.9.** `collatz :: Int -> [Int]` med `iterate` og `takeWhile`. Neste tall er
@@ -448,7 +712,18 @@ differanser xs = zipWith (-) xs (differanser xs)
   ```
 -}
 
+neste :: Int -> Int
+neste n 
+  | even n = n `div` 2
+  | otherwise = 3 * n + 1
 
+collatz :: Int -> [Int]
+collatz n = takeWhile (>1) (iterate neste n)
+
+
+bestaatt :: [(String, Int)] -> Int
+bestaatt xs = sum `div` length antall
+  where (antall, sum) = foldr (\x (ja, sum) -> if snd x >= 40 then (x:ja, sum + snd x) else (ja, sum)) ([], 0) xs
 
 -- ============================================================================
 -- STASJON 4  Halerekursjon og induksjon (60 min)
