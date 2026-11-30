@@ -1322,19 +1322,53 @@ finnes n (Node v x h)
   | n < x = finnes n v
   | otherwise = True
 
+settInn :: Int -> Tre -> Tre
+settInn n Empty = Node Empty n Empty
+settInn n tre@(Node v x h)
+  | n > x = Node v x (settInn n h)
+  | n < x = Node (settInn n v) x h
+  | otherwise = tre
+
 lesTall :: [Int] -> IO [Int]
 lesTall xs = do
+  putStrLn "Skriv inn et tall du vil legge inn i listen:"
   tall <- getLine
   if tall == "" then
-    return (xs) else lesTall (xs ++ [read tall])
+    return (xs) else lesTall (read tall : xs)
+
+lesTall' :: [Int] -> IO [Int]
+lesTall' xs =
+  putStrLn "Sriv inn et tall du vil legge inn i listen:" >>
+  getLine >>= \tall ->
+    if tall == "" then
+      return (xs) else lesTall' (read tall : xs)
 
 loop :: Tre -> IO ()
 loop tre = do
+  putStrLn "Skriv inn et tall du vil lete etter eller sette inn i treet:"
   input <- getLine
-  if input == "" then 
-    return () else do 
-    print (finnes (read input) tre)
-    loop tre
+  case words input of
+    [] -> return ()
+    [tall] -> do 
+      print (finnes (read input) tre) 
+      loop tre
+    ["x", tall] -> do 
+      loop (settInn (read tall) tre)
+    _ -> error"Ugyldig input"
+
+loop' :: Tre -> IO ()
+loop' tre = 
+  putStrLn "Skriv inn et tall du vil lete etter eller sette inn i treet:" >>
+  getLine >>= \input ->
+    case words input of
+      [] -> return ()
+      [tall] -> 
+        print (finnes (read input) tre) >> 
+        loop' tre
+      ["x", tall] ->
+        loop' (settInn (read tall) tre)
+      _ -> putStrLn "Ugyldig input" >>
+        loop' tre
 
 main :: IO ()
 main = do
@@ -1342,3 +1376,10 @@ main = do
   let sortertListe = sorter liste
   let nyttTre = byggTre sortertListe
   loop nyttTre
+
+main' :: IO ()
+main' = 
+  lesTall' [] >>= \liste ->
+  let sortertListe = sorter liste in
+  let nyttTre = byggTre sortertListe in
+  loop' nyttTre
