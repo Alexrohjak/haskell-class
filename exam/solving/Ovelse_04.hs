@@ -1294,3 +1294,51 @@ hjem = Mappe "hjem" [ Fil "a.txt" 10
   **G.5.** Skriv med λ og avled typen med Hindley-Milner og M-M:
   `k f g x = g (f x x)`
 -}
+
+-- Johanness oppgave
+-- IO -> Tar inn liste med tall, enter når listen er ferdig, tar listen og sorterer dem, lage sorterings algoritme selv,
+-- organisere den sorterte listen til et binert søketre.
+-- Bruker gir kommando etterpå, for eks 3, er tallet 3 i treet? True False, effektiv søkealgoritme gjennom treet.
+-- Optional: Insert kommando for å sette inn et element i treet.
+
+data Tre = Empty | Node Tre Int Tre
+  deriving Show
+
+sorter :: Ord a => [a] -> [a]
+sorter [] = []
+sorter (x:xs) = (sorter mindre) ++ [x] ++ (sorter storre)
+  where mindre = filter (< x) xs
+        storre = filter (>= x) xs
+
+byggTre :: [Int] -> Tre
+byggTre [] = Empty
+byggTre xs = Node (byggTre v) m (byggTre h)
+  where (v, m:h) = (splitAt (length xs `div` 2) xs)
+
+finnes :: Int -> Tre -> Bool
+finnes n Empty = False
+finnes n (Node v x h)
+  | n > x = finnes n h
+  | n < x = finnes n v
+  | otherwise = True
+
+lesTall :: [Int] -> IO [Int]
+lesTall xs = do
+  tall <- getLine
+  if tall == "" then
+    return (xs) else lesTall (xs ++ [read tall])
+
+loop :: Tre -> IO ()
+loop tre = do
+  input <- getLine
+  if input == "" then 
+    return () else do 
+    print (finnes (read input) tre)
+    loop tre
+
+main :: IO ()
+main = do
+  liste <- lesTall []
+  let sortertListe = sorter liste
+  let nyttTre = byggTre sortertListe
+  loop nyttTre
