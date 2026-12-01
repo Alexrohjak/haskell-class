@@ -1089,7 +1089,23 @@ r1 = R 1 [R 2 [R 4 []], R 3 [], R 5 [R 6 [R 7 []]]]
   Riktig etter 3 forsok
   ```
 -}
+gjett :: Int -> IO ()
+gjett x = loop x 1
 
+loop :: Int -> Int -> IO ()
+loop x acc = do
+  input <- getLine
+  let tall = read input
+  if tall > x then do
+    putStrLn "For hoyt"
+    loop x (acc + 1)
+    else if 
+      tall < x then do
+        putStrLn "For lavt"
+        loop x (acc + 1)
+    else do
+      putStrLn ("Riktig etter " ++ show acc ++ " forsok")
+      return ()
 
 {-
   Resten av stasjonen bygger en handleliste. Tilstanden er `[(String,Int)]`
